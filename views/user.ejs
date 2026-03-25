@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - Curate</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#F5F5F7] text-gray-800 font-sans antialiased min-h-screen flex flex-col relative selection:bg-blue-500/30">
+
+    <!-- Background Gradients for Blur Effect -->
+    <div class="fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-blue-100/60 via-transparent to-transparent"></div>
+    <div class="fixed inset-0 -z-10 bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-purple-100/60 via-transparent to-transparent"></div>
+
+    <nav class="bg-white/60 backdrop-blur-xl border-b border-gray-200/50 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <a href="/" class="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-600 to-indigo-600">Curate</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-600 font-medium text-sm">Welcome, <%= user.name %></span>
+                    <a href="/auth/logout" class="bg-red-500/10 hover:bg-red-500/20 text-red-600 border border-red-200 px-3 py-2 rounded-lg text-sm font-medium transition-all backdrop-blur-sm">Logout</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Header Section -->
+        <div class="flex justify-between items-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-900 tracking-tight">My Projects</h1>
+            <a href="/projects/create" class="bg-black hover:bg-gray-800 text-white px-5 py-2.5 rounded-full font-medium shadow-lg shadow-black/10 transition-all transform hover:-translate-y-0.5">
+                + Create Project
+            </a>
+        </div>
+
+        <!-- Projects Grid -->
+        <% if (projects && projects.length > 0) { %>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+                <% projects.forEach(project => { %>
+                    <% if (!project.isDeleted) { %>
+                    <!-- 3D Mac-Style Card -->
+                    <div class="group relative bg-white/70 backdrop-blur-md rounded-2xl border border-white/20 shadow-xl overflow-hidden transition-all duration-500 hover:shadow-2xl hover:shadow-blue-500/10 hover:-translate-y-2">
+                        
+                        <!-- Mac Window Header -->
+                        <div class="absolute top-0 left-0 right-0 h-8 bg-gray-100/80 backdrop-blur-md flex items-center px-4 space-x-2 z-20 border-b border-gray-200/50">
+                            <div class="w-3 h-3 rounded-full bg-red-500 shadow-sm"></div>
+                            <div class="w-3 h-3 rounded-full bg-yellow-500 shadow-sm"></div>
+                            <div class="w-3 h-3 rounded-full bg-green-500 shadow-sm"></div>
+                        </div>
+
+                        <!-- Image Section -->
+                        <div class="h-52 w-full overflow-hidden bg-gray-50 relative mt-8">
+                            <% if (project.imageUrl) { %>
+                                <img src="<%= project.imageUrl %>" alt="<%= project.title %>" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 group-hover:rotate-1">
+                            <% } else { %>
+                                <div class="w-full h-full flex items-center justify-center bg-gray-100 text-gray-400">
+                                    <span class="text-sm font-mono">No Preview Available</span>
+                                </div>
+                            <% } %>
+                            <!-- Gradient Overlay -->
+                            <div class="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        </div>
+
+                        <!-- Content Section -->
+                        <div class="p-6 relative">
+                            <h3 class="text-xl font-bold text-gray-900 mb-2 tracking-tight group-hover:text-blue-600 transition-colors"><%= project.title %></h3>
+                            
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <% project.techStack.forEach(tech => { %>
+                                    <span class="px-2.5 py-1 text-xs font-medium text-blue-600 bg-blue-50/50 rounded-full border border-blue-100/50 backdrop-blur-sm">
+                                        <%= tech.trim() %>
+                                    </span>
+                                <% }) %>
+                            </div>
+
+                            <div class="flex items-center justify-between pt-4 border-t border-gray-100">
+                                <div class="flex space-x-4">
+                                    <a href="/projects/edit/<%= project._id %>" class="text-gray-500 hover:text-gray-900 text-sm font-medium transition-colors flex items-center gap-1 group/btn">
+                                        Edit
+                                    </a>
+                                    <button onclick="deleteProject('<%= project._id %>')" class="text-gray-500 hover:text-red-500 text-sm font-medium transition-colors flex items-center gap-1">
+                                        Delete
+                                    </button>
+                                </div>
+                                <% if (project.liveLink) { %>
+                                    <a href="<%= project.liveLink %>" target="_blank" class="px-4 py-2 bg-white text-gray-900 text-sm font-semibold rounded-lg border border-gray-200 shadow-sm hover:shadow-md transition-all transform hover:scale-105 active:scale-95 hover:border-gray-300">
+                                        Live Demo
+                                    </a>
+                                <% } %>
+                            </div>
+                        </div>
+                    </div>
+                    <% } %>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="text-center py-12 text-gray-500 bg-white/50 backdrop-blur-md rounded-2xl border border-gray-200 mb-12">
+                You haven't created any projects yet.
+            </div>
+        <% } %>
+
+        <!-- Audit Logs -->
+        <h2 class="text-2xl font-bold text-gray-900 mb-6">Recent Activity</h2>
+        <div class="bg-white/70 backdrop-blur-xl rounded-2xl border border-white/40 shadow-xl overflow-hidden ring-1 ring-black/5">
+            <table class="min-w-full divide-y divide-gray-200/50">
+                <thead class="bg-gray-50/50 backdrop-blur-sm">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Action</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Route</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">IP</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">User Agent</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Time</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    <% audits.forEach(audit => { %>
+                    <tr class="hover:bg-white/50 transition-colors">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-medium"><%= audit.action %></td>
+                        <td class="px-6 py-4 text-sm text-gray-600 font-mono max-w-xs truncate"><%= audit.route %></td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= audit.ip %></td>
+                        <td class="px-6 py-4 text-sm text-gray-500 truncate max-w-xs" title="<%= audit.userAgent %>"><%= audit.userAgent %></td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500"><%= new Date(audit.createdAt).toLocaleString() %></td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <script>
+        async function deleteProject(id) {
+            if(!confirm('Are you sure you want to delete this project?')) return;
+            
+            try {
+                const response = await fetch('/projects/delete', {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id })
+                });
+                // Handle redirect from server or reload
+                if (response.ok || response.redirected) window.location.reload();
+            } catch (err) {
+                alert('Failed to delete project');
+            }
+        }
+    </script>
+</body>
+</html>

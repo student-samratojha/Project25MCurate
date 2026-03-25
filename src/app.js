@@ -1,0 +1,22 @@
+const express = require("express");
+require("dotenv").config();
+const app = express();
+const path = require("path");
+const cookieParser = require("cookie-parser");
+const connectToMongo = require("./db/db");
+const authRoutes = require("./routes/auth.routes");
+const projectRoutes = require("./routes/projects.routes");
+const secureRoutes = require("./routes/secure.routes");
+connectToMongo();
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(cookieParser());
+app.set("view engine", "ejs");
+app.use(express.static(path.join(__dirname, "../public")));
+app.use("/auth", authRoutes);
+app.use("/secure", secureRoutes);
+app.use("/projects", projectRoutes);
+app.get("/", (req, res) => {
+  res.render("index");
+});
+module.exports = app;
